@@ -67,6 +67,10 @@ function resize() {
 }
 addEventListener('resize', resize);
 resize();
+// A courier who tabs away should not lose the day: auto-pause when hidden.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game.started && !game.over) game.paused = true;
+});
 
 let last = performance.now();
 let announced = 0;

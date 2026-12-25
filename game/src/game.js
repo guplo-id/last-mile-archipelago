@@ -160,7 +160,9 @@ function movePeople(g, dt) {
   }
   for (const t of g.traffic) {
     const limit = t.horizontal ? WORLD.w - 120 : WORLD.h - 120;
-    t.pos += t.dir * t.speed * dt;
+    const tx = t.horizontal ? t.pos : t.lane, ty = t.horizontal ? t.lane : t.pos;
+    const yields = g.upgrades.has('horn') && Math.hypot(tx - g.player.x, ty - g.player.y) < 150;
+    t.pos += t.dir * t.speed * (yields ? 0.35 : 1) * dt; // Friendly Horn: traffic makes room
     if (t.pos > limit) { t.pos = limit; t.dir = -1; }
     if (t.pos < 120) { t.pos = 120; t.dir = 1; }
     const x = t.horizontal ? t.pos : t.lane, y = t.horizontal ? t.lane : t.pos;
@@ -283,6 +285,7 @@ function completeDelivery(g, q, accepted) {
   if (g.xp >= g.level * 100) { g.level++; callout(g, `⭐ Courier level ${g.level}! The hub trusts you with more.`); }
   const mins = Math.floor(g.questClock);
   if (mins > 0 && mins < g.stats.fastest) g.stats.fastest = mins;
+  g.questClock = 0; // the Speedy feat times each drop, not the whole bag
   popup(g, q.x, q.y - 44, `✓ ${q.name} +Rp${pay.toLocaleString('id-ID')}${q.cod ? ` · COD Rp${q.cod.toLocaleString('id-ID')}` : ''}`, '#7be495');
   if (g.streak >= 3) popup(g, q.x, q.y - 72, `🔥 Clean sweep ×${g.streak}`, '#ffd166');
 
